@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doc QR Generator — GitHub Edition</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg), #1e1b4b);
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+  .card {
+    background: var(--panel);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 580px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p.subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  input[type="text"], select {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .mode-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .mode-toggle button {
+    flex: 1;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: var(--muted);
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .mode-toggle button.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  #linkPreview {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    word-break: break-all;
+    margin-bottom: 16px;
+    min-height: 20px;
+  }
+  button.main {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--accent);
+    color: #0f172a;
+    margin-bottom: 12px;
+  }
+  button.secondary {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid #334155;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  #qrWrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 296px;
+    margin-bottom: 16px;
+  }
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 8px;
+  }
+  .hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: -10px;
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Doc QR Generator</h1>
+  <p class="subtitle">Point this at a document stored in your GitHub repo and get a scannable QR code linking to it.</p>
+
+  <div class="mode-toggle">
+    <button id="modePages" class="active">GitHub Pages (viewable)</button>
+    <button id="modeRaw">Raw file (direct download)</button>
+  </div>
+
+  <div class="row">
+    <div>
+      <label for="username">GitHub username</label>
+      <input type="text" id="username" placeholder="your-username">
+    </div>
+    <div>
+      <label for="repo">Repository name</label>
+      <input type="text" id="repo" placeholder="my-docs">
+    </div>
+  </div>
+
+  <label for="branch">Branch</label>
+  <input type="text" id="branch" placeholder="main" value="main">
+
+  <label for="filepath">File path inside the repo</label>
+  <input type="text" id="filepath" placeholder="folder/my-document.pdf">
+  <p class="hint">e.g. <code>handbook.pdf</code> or <code>guides/setup.docx</code></p>
+
+  <label>Generated link</label>
+  <div id="linkPreview">—</div>
+
+  <button class="main" id="generateBtn">✨ Generate QR Code</button>
+
+  <div id="qrWrap"><div id="qrcode"></div></div>
+
+  <button class="secondary" id="downloadBtn">⬇️ Download QR as PNG</button>
+
+  <p class="footer-note">"GitHub Pages" mode requires Pages to be enabled on the repo. "Raw file" mode works on any public repo immediately — it opens/downloads the file straight from GitHub's file server.</p>
+</div>
+
+<script>
+  let mode = "pages"; // or "raw"
+
+  const usernameEl = document.getElementById("username");
+  const repoEl = document.getElementById("repo");
+  const branchEl = document.getElementById("branch");
+  const filepathEl = document.getElementById("filepath");
+  const linkPreview = document.getElementById("linkPreview");
+
+  function buildLink() {
+    const username = usernameEl.value.trim();
+    const repo = repoEl.value.trim();
+    const branch = branchEl.value.trim() || "main";
+    let filepath = filepathEl.value.trim().replace(/^\//, "");
+
+    if (!username || !repo || !filepath) return "";
+
+    if (mode === "pages") {
+      // GitHub Pages URL — works if Pages is enabled, serving from the branch/root
+      return `https://${username}.github.io/${repo}/${filepath}`;
+    } else {
+      // Raw file URL — works instantly on any public repo, no Pages needed
+      return `https://raw.githubusercontent.com/${username}/${repo}/${branch}/${filepath}`;
+    }
+  }
+
+  function updatePreview() {
+    const link = buildLink();
+    linkPreview.textContent = link || "Fill in the fields above to see the link";
+  }
+
+  [usernameEl, repoEl, branchEl, filepathEl].forEach(el => {
+    el.addEventListener("input", updatePreview);
+  });
+
+  document.getElementById("modePages").addEventListener("click", () => {
+    mode = "pages";
+    document.getElementById("modePages").classList.add("active");
+    document.getElementById("modeRaw").classList.remove("active");
+    updatePreview();
+  });
+
+  document.getElementById("modeRaw").addEventListener("click", () => {
+    mode = "raw";
+    document.getElementById("modeRaw").classList.add("active");
+    document.getElementById("modePages").classList.remove("active");
+    updatePreview();
+  });
+
+  function generateQR() {
+    const link = buildLink();
+    if (!link) {
+      alert("Please fill in your GitHub username, repository name, and the file path.");
+      return;
+    }
+    const qrDiv = document.getElementById("qrcode");
+    qrDiv.innerHTML = "";
+    new QRCode(qrDiv, {
+      text: link,
+      width: 300,
+      height: 300,
+      colorDark: "#0f172a",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  document.getElementById("generateBtn").addEventListener("click", generateQR);
+
+  document.getElementById("downloadBtn").addEventListener("click", () => {
+    const canvas = document.querySelector("#qrcode canvas");
+    if (!canvas) { alert("Generate a QR code first."); return; }
+    const link = document.createElement("a");
+    link.download = "doc-qr-code.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  });
+</script>
+
+</body>
+</html>
